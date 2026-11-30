@@ -1,38 +1,158 @@
-#blackjack
-import cardHandler
 import pygame
+import random
 
-#this will be converted to pygame once i figgure out how to use it. this is just for testing
+#color variables
+green = (0, 110, 50)
+white = (255, 255, 255)
+black = (0, 0, 0)
+blue = (0, 0, 255)
+red = (255, 0, 0)
+grey = (128, 128, 128)
+
+pygame.init()
+
+screen = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Blackjack")
+
+clock = pygame.time.Clock()
+
+font = pygame.font.Font(None, 36)
+largeFont = pygame.font.Font(None, 72)
+
+gameWidth = 800
+gameHeight = 600
+    
+hitButton = pygame.Rect(280, 500, 100, 50)
+standButton = pygame.Rect(420, 500, 100, 50)
+restartButton = pygame.Rect(350, 500, 100, 50) #instead of looping, use this restart
+
+playerHand = []
+dealerHand = []
+
+message = ""
+
+isGameOver = False
+playerTurn = True
+
+def dealCard():
+    suits = ["Hearts", "Diamonds", "Clubs", "Spades"]
+    values = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+    suit = random.choice(suits)
+    value = random.choice(values)
+    return suit, value
+
+def cardValue(value):
+    if value in ["J", "Q", "K"]:
+        return 10
+    if value == "A":
+        return 11
+    return int(value) 
+
+def calculateScore(hand):
+    total = 0
+    aces = 0
+    for card in hand:
+        value = card[1]
+        if value == "A":
+            aces += 1
+            total += 11
+        else:
+            total += cardValue(value)
+    while total > 21 and aces > 0:
+        total -= 10
+        aces -= 1
+    return total
+
+def startGame():
+    global playerHand, dealerHand, isGameOver, playerTurn
+    playerHand = [dealCard(), dealCard()]
+    dealerHand = [dealCard(), dealCard()]
+    isGameOver = False
+    playerTurn = True
+
+def hit():
+    global isGameOver, message
+    playerHand.append(dealCard())
+    if calculateScore(playerHand) > 21:
+        isGameOver = True
+        message = "Bust! Dealer Wins!"
+
+def stand():
+    global isGameOver, message, playerTurn
+    playerTurn = False
+
+    while calculateScore(dealerHand) < 17:
+        dealerHand.append(dealCard())
+        playerScore = calculateScore(playerHand)
+        dealerScore = calculateScore(dealerHand)
+        if dealerScore > 21:
+            isGameOver = True
+            message = "Dealer Busts! You Win!"
+        elif playerScore > dealerScore:
+            isGameOver = True
+            message = "You Win!"
+        elif dealerScore > playerScore:
+            isGameOver = True
+            message = "Dealer Wins!"
+        else:
+            isGameOver = True
+            message = "Tie!"
+
+def makeText(text, x, y, fontSize=36, color=white):
+    thisFont = pygame.font.Font(None, fontSize)
+    image = thisFont.render(text, True, color)
+    screen.blit(image, (x, y))
+
+def makeCard(card, x, y):
+    pygame.draw.rect(screen, white, (x, y, 80, 110))
+    pygame.draw.rect(screen, black, (x, y, 80, 110), 2)
+
+    suit, value = card
+
+    if suit in ["Hearts", "Diamonds"]:
+        color = red
+    else:
+        color = black
+
+    makeText(str(value), x+10, y+10, 32, color)
+    makeText(str(suit), x+10, y+50, 32, color)
+
+#make hand
+
+#make buttons
+
+startGame()
+
+gameRunning = True
+while gameRunning:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 def game():
-    #Stores used cards
-    deltSuit = []
-    deltValue = []
-
-    #Draw initial four cards
-    for i in range(4):
-        newCard = cardHandler.deal()
-        deltSuit.append(newCard[0])
-        deltValue.append(cardHandler.cardValue(newCard[1]))
-
+    pass
+'''
     card1 = [deltSuit[0], deltValue[0]] #player
     upcard = [deltSuit[1], deltValue[1]] #dealer, face up
     card2 = [deltSuit[2], deltValue[2]] #player
     holeCard = [deltSuit[3], deltValue[3]] #dealer, face down
 
-#ISSUE: if an ace is drawn initiialy, the player needs the option to alter this
-
     playerHand = [card1, card2]
     playerSum = deltValue[0] + deltValue[2]
     dealerHand = [upcard, holeCard]
     dealerSum = deltValue[1] + deltValue[3]
-
-    pygame.init()
-    screen = pygame.display.set_mode((800, 600))
-    pygame.display.set_caption("Blackjack")
-    clock = pygame.time.Clock()
-    screen.fill((0, 128, 0))  #makes screen green
-    pygame.draw.rect(screen, (255, 255, 255), (100, 100, 600, 400)) 
 
     #Begin game
     print("Player Hand: ", playerHand) 
@@ -78,12 +198,4 @@ def game():
     pygame.quit()
 
     pass
-
-
-
-print("Welcome to Blackjack!")
-startGame = input("Do you want to start a new game? (yes/no): ")
-if startGame.lower() == "yes" or startGame.lower() == "y": #will ultimatly become a while loop (or something else to allow multiple games)
-    game()
-else:
-    print("Game ended.")
+'''

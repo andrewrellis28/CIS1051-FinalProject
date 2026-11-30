@@ -1,4 +1,4 @@
-#cardHandler
+#This file is no longer used. All functions have been moved to blackjack.py.
 import random
 
 def deal():
