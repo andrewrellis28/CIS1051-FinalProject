@@ -17,13 +17,17 @@ gameWidth = 800
 screen = pygame.display.set_mode((gameHeight, gameWidth))
 pygame.display.set_caption("Blackjack")
 
+background = pygame.image.load("tableBackground.png").convert()
+background = pygame.transform.scale(background, (gameWidth, gameHeight))
+
+
 clock = pygame.time.Clock()
 
 font = pygame.font.Font(None, 36)
 largeFont = pygame.font.Font(None, 64)
     
-hitButton = pygame.Rect(280, 500, 100, 50)
-standButton = pygame.Rect(420, 500, 100, 50)
+hitButton = pygame.Rect(280, 550, 100, 50)
+standButton = pygame.Rect(420, 550, 100, 50)
 restartButton = pygame.Rect(350, 500, 100, 50) #instead of looping, use this restart
 
 playerHand = []
@@ -138,42 +142,66 @@ def makeButtons():
         pygame.draw.rect(screen, grey, restartButton)
         makeText("Restart", restartButton.x + 6, restartButton.y + 10, 36, black)
 
-startGame()
+def welcomeScreen():
+    screen.blit(background, (0, 0))
+    makeText("Welcome to Blackjack!", 220, 300, 48, white)
+    startButton = pygame.Rect(250, 400, 300, 100)
+    pygame.draw.rect(screen, grey, startButton)
+    makeText("Click to Start", 300, 430, 48, white)
+    pygame.display.flip()
+    return startButton
+
+gameStage = "welcome"
+#startGame()
 
 gameRunning = True
 while gameRunning:
-    screen.fill(green)
+    screen.blit(background, (0, 0))
+    if gameStage == "welcome":
+        startButton = welcomeScreen()
+    elif gameStage == "game" or gameStage == "over":
+        
+        #make dealer
+        makeText("Dealer's Hand", 150, 50, 36, white)
+        makeHand(dealerHand, 100, hideSecondCard=playerTurn)
+
+        if not playerTurn or isGameOver:
+                dealerScore = calculateScore(dealerHand)
+                makeText("Dealer's Score: " + str(dealerScore), 150, 220, 36, white)
+
+        #make player
+        makeText("Player's Hand", 150, 300, 36, white)
+        makeHand(playerHand, 350)
+        playerScore = calculateScore(playerHand)
+        makeText("Player's Score: " + str(playerScore), 150, 470, 36, white)
+
+        if message:
+             makeText(message, 300, 600, 48, white) #text is not centered
+    
+        makeButtons() 
+
     #player interactions
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             gameRunning = False
         elif event.type == pygame.MOUSEBUTTONDOWN:
-            if not isGameOver and playerTurn:
-                if hitButton.collidepoint(event.pos):
-                    hit()
-                elif standButton.collidepoint(event.pos):
-                    stand()
-            elif isGameOver:
+            if gameStage == "welcome":
+                if startButton.collidepoint(event.pos):
+                    startGame()
+                    gameStage = "game"
+            elif gameStage == "game":
+                if not isGameOver and playerTurn:
+                    if hitButton.collidepoint(event.pos):
+                        hit()
+                    elif standButton.collidepoint(event.pos):
+                        stand()
+                if isGameOver:
+                    gameStage = "over"
+            elif gameStage == "over":
                 if restartButton.collidepoint(event.pos):
                     startGame()
-    #make dealer
-    makeText("Dealer's Hand", 150, 50, 36, white)
-    makeHand(dealerHand, 100, hideSecondCard=playerTurn)
-
-    if not playerTurn or isGameOver:
-        dealerScore = calculateScore(dealerHand)
-        makeText("Dealer's Score: " + str(dealerScore), 150, 220, 36, white)
-
-    #make player
-    makeText("Player's Hand", 150, 300, 36, white)
-    makeHand(playerHand, 350)
-    playerScore = calculateScore(playerHand)
-    makeText("Player's Score: " + str(playerScore), 150, 470, 36, white)
-    
-    if message:
-        makeText(message, 300, 600, 48, white) #text is not centered
-    
-    makeButtons()    
+                    gameStage = "game"
+       
 
     pygame.display.flip()
     clock.tick(60)
