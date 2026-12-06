@@ -2,7 +2,7 @@ import pygame
 import random
 
 #color variables
-green = (0, 110, 50)
+green = (51, 196, 90)
 white = (255, 255, 255)
 black = (0, 0, 0)
 blue = (0, 0, 255)
@@ -20,7 +20,6 @@ pygame.display.set_caption("Blackjack")
 background = pygame.image.load("tableBackground.png").convert()
 background = pygame.transform.scale(background, (gameWidth, gameHeight))
 
-
 clock = pygame.time.Clock()
 
 font = pygame.font.Font(None, 36)
@@ -37,6 +36,7 @@ message = ""
 
 isGameOver = False
 playerTurn = True
+payoutGiven = False
 
 def dealCard():
     suits = ["H", "D", "C", "S"]
@@ -74,6 +74,7 @@ def startGame():
     isGameOver = False
     playerTurn = True
     message = ""
+    payoutGiven = False
 
 def hit():
     global isGameOver, message
@@ -81,6 +82,7 @@ def hit():
     if calculateScore(playerHand) > 21:
         isGameOver = True
         message = "Bust! Dealer Wins!"
+        calculatePayout()
 
 def stand():
     global isGameOver, message, playerTurn
@@ -103,6 +105,8 @@ def stand():
     else:
         isGameOver = True
         message = "Tie!"
+
+    calculatePayout() 
 
 def makeText(text, x, y, fontSize=36, color=white):
     thisFont = pygame.font.Font(None, fontSize)
@@ -151,14 +155,46 @@ def welcomeScreen():
     pygame.display.flip()
     return startButton
 
+def bettingScreen():
+    screen.blit(background, (0,0))
+    makeText("Place Your Bet", 250, 200, 58, white)
+    makeText("Current Chips: " + str(playerChips), 250, 300, 48, white)
+    makeText("Current Bet: " + str(betAmount), 250, 400, 48, white)
+
+    pygame.draw.rect(screen, green, betIncreaseButton)
+    makeText("+1", betIncreaseButton.x + 25, betIncreaseButton.y + 10, 36, black)
+    pygame.draw.rect(screen, red, betDecreaseButton)
+    makeText("-1", betDecreaseButton.x + 25, betDecreaseButton.y + 10, 36, black)
+    pygame.draw.rect(screen, grey, confirmBetButton)
+    makeText("Confirm Bet", confirmBetButton.x + 28, confirmBetButton.y + 10, 36, black)
+    pygame.display.flip()
+
+def calculatePayout():
+    global playerChips, payoutGiven
+    if payoutGiven:
+            return
+    if message == "You Win!" or message == "Dealer Busts! You Win!":
+        playerChips += betAmount * 2
+    elif message == "Tie!":
+        playerChips += betAmount
+
+#Betting System
+playerChips = 100
+betAmount = 0
+
+betIncreaseButton = pygame.Rect(300, 450, 80, 50)
+betDecreaseButton = pygame.Rect(420, 450, 80, 50)
+confirmBetButton = pygame.Rect(300, 550, 200, 50)
+
 gameStage = "welcome"
-#startGame()
 
 gameRunning = True
 while gameRunning:
     screen.blit(background, (0, 0))
     if gameStage == "welcome":
         startButton = welcomeScreen()
+    elif gameStage == "betting":
+        bettingScreen()
     elif gameStage == "game" or gameStage == "over":
         
         #make dealer
@@ -187,8 +223,20 @@ while gameRunning:
         elif event.type == pygame.MOUSEBUTTONDOWN:
             if gameStage == "welcome":
                 if startButton.collidepoint(event.pos):
-                    startGame()
-                    gameStage = "game"
+                    betAmount = 0
+                    gameStage = "betting"
+            elif gameStage == "betting":
+                if betIncreaseButton.collidepoint(event.pos):
+                    if betAmount + 1 <= playerChips:
+                        betAmount += 1
+                elif betDecreaseButton.collidepoint(event.pos):
+                    if betAmount - 1 >= 0:
+                        betAmount -= 1
+                elif confirmBetButton.collidepoint(event.pos):
+                    if betAmount > 0:
+                        playerChips -= betAmount
+                        startGame()
+                        gameStage = "game"
             elif gameStage == "game":
                 if not isGameOver and playerTurn:
                     if hitButton.collidepoint(event.pos):
@@ -199,12 +247,14 @@ while gameRunning:
                     gameStage = "over"
             elif gameStage == "over":
                 if restartButton.collidepoint(event.pos):
-                    startGame()
-                    gameStage = "game"
+                    if playerChips > 0:
+                        betAmount = 0
+                        gameStage = "betting"
+                    else:
+                        gameStage = "welcome"
+                        playerChips = 100
        
-
     pygame.display.flip()
     clock.tick(60)
 
 pygame.quit()
-
