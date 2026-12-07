@@ -173,9 +173,9 @@ def welcomeScreen():
 
 def bettingScreen():
     screen.blit(background, (0,0))
-    makeText("Place Your Bet", 250, 200, 58, white)
+    makeText("Place Your Bet", 260, 200, 58, white)
     makeText("Current Chips: " + str(playerChips), 250, 300, 48, white)
-    makeText("Current Bet: " + str(betAmount), 250, 400, 48, white)
+    makeText("Current Bet: " + str(betAmount), 285, 400, 48, white)
 
     pygame.draw.rect(screen, green, betIncreaseButton)
     makeText("+1", betIncreaseButton.x + 25, betIncreaseButton.y + 10, 36, black)
@@ -194,7 +194,7 @@ def calculatePayout():
     elif message == "Tie!":
         playerChips += betAmount
 
-playerChips = 100
+playerChips = 50
 betAmount = 0
 
 betIncreaseButton = pygame.Rect(300, 450, 80, 50)
@@ -269,7 +269,7 @@ while gameRunning:
                         gameStage = "betting"
                     else:
                         gameStage = "welcome"
-                        playerChips = 100
+                        playerChips = 50
        
     pygame.display.flip()
     clock.tick(60)
