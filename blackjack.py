@@ -13,17 +13,18 @@ pygame.init()
 
 gameHeight = 800
 gameWidth = 800
-
+  
 screen = pygame.display.set_mode((gameHeight, gameWidth))
 pygame.display.set_caption("Blackjack")
 
 background = pygame.image.load("tableBackground.png").convert()
 background = pygame.transform.scale(background, (gameWidth, gameHeight))
+startBackground = pygame.image.load("startBackground.png").convert()
+startBackground = pygame.transform.scale(startBackground, (gameWidth, gameHeight))
+cardBack = pygame.image.load("cardBack.jpg").convert()
+cardBack = pygame.transform.scale(cardBack, (80, 110))
 
 clock = pygame.time.Clock()
-
-font = pygame.font.Font(None, 36)
-largeFont = pygame.font.Font(None, 64)
     
 hitButton = pygame.Rect(280, 550, 100, 50)
 standButton = pygame.Rect(420, 550, 100, 50)
@@ -68,7 +69,7 @@ def calculateScore(hand):
     return total
 
 def startGame():
-    global playerHand, dealerHand, isGameOver, playerTurn, message
+    global playerHand, dealerHand, isGameOver, playerTurn, message, payoutGiven
     playerHand = [dealCard(), dealCard()]
     dealerHand = [dealCard(), dealCard()]
     isGameOver = False
@@ -79,6 +80,8 @@ def startGame():
 def hit():
     global isGameOver, message
     playerHand.append(dealCard())
+    if isGameOver:
+        return
     if calculateScore(playerHand) > 21:
         isGameOver = True
         message = "Bust! Dealer Wins!"
@@ -113,6 +116,11 @@ def makeText(text, x, y, fontSize=36, color=white):
     image = thisFont.render(text, True, color)
     screen.blit(image, (x, y))
 
+def makeSymbol(text, x, y, fontSize=36, color=white):
+    thisFont = pygame.font.SysFont("arial", fontSize)
+    image = thisFont.render(text, True, color)
+    screen.blit(image, (x, y))
+
 def makeCard(card, x, y):
     pygame.draw.rect(screen, white, (x, y, 80, 110))
     pygame.draw.rect(screen, black, (x, y, 80, 110), 2)
@@ -125,13 +133,22 @@ def makeCard(card, x, y):
         color = black
 
     makeText(str(value), x+10, y+10, 32, color)
-    makeText(str(suit), x+32, y+50, 32, color)
+
+    if suit == "H":
+        makeSymbol("♥", x+32, y+40, 32, color)
+    elif suit == "D":
+        makeSymbol("♦", x+32, y+40, 32, color)
+    elif suit == "C":
+        makeSymbol("♣", x+32, y+40, 32, color)
+    elif suit == "S":
+        makeSymbol("♠", x+32, y+40, 32, color)
 
 def makeHand(hand, y, hideSecondCard=False):
     for i, card in enumerate(hand):
         x = 150 + i * 100
         if hideSecondCard and i == 1:
             pygame.draw.rect(screen, blue, (x, y, 80, 110))
+            screen.blit(cardBack, (x, y))
             pygame.draw.rect(screen, white, (x, y, 80, 110), 2)
         else:
             makeCard(card, x, y)
@@ -147,8 +164,7 @@ def makeButtons():
         makeText("Restart", restartButton.x + 6, restartButton.y + 10, 36, black)
 
 def welcomeScreen():
-    screen.blit(background, (0, 0))
-    makeText("Welcome to Blackjack!", 220, 300, 48, white)
+    screen.blit(startBackground, (0, 0))
     startButton = pygame.Rect(250, 400, 300, 100)
     pygame.draw.rect(screen, grey, startButton)
     makeText("Click to Start", 300, 430, 48, white)
@@ -178,7 +194,6 @@ def calculatePayout():
     elif message == "Tie!":
         playerChips += betAmount
 
-#Betting System
 playerChips = 100
 betAmount = 0
 
@@ -206,13 +221,15 @@ while gameRunning:
                 makeText("Dealer's Score: " + str(dealerScore), 150, 220, 36, white)
 
         #make player
-        makeText("Player's Hand", 150, 300, 36, white)
+        makeText("Your Hand", 150, 300, 36, white)
         makeHand(playerHand, 350)
         playerScore = calculateScore(playerHand)
         makeText("Player's Score: " + str(playerScore), 150, 470, 36, white)
 
+        messageBox = pygame.Rect(0, 650, 800, 75)
+        pygame.draw.rect(screen, grey, messageBox)
         if message:
-             makeText(message, 300, 600, 48, white) #text is not centered
+             makeText(message, 50, 670, 48, white)
     
         makeButtons() 
 
